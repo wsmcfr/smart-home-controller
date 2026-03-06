@@ -1,0 +1,32 @@
+# Android build output
+*.iml
+.gradle/
+local.properties
+.idea/workspace.xml
+.idea/libraries/
+.idea/modules.xml
+.idea/.name
+.idea/misc.xml
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Keystore / secrets
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+
+# MCP 工具临时文件
+.playwright-mcp/
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini

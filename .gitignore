@@ -18,6 +18,16 @@ Objects/
 # Claude Code / MCP 工具临时文件
 .playwright-mcp/
 
+# ESP8266 私有配置（含凭证，不提交）
+esp8266/config.h
+
+# Android 构建产物
+android/app/build/
+android/.gradle/
+android/local.properties
+android/app/*.apk
+android/app/*.aab
+
 # Windows
 Thumbs.db
 Desktop.ini

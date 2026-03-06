@@ -1,0 +1,18 @@
+/**
+ * ESP8266 配置模板
+ * 复制本文件为 config.h，填写真实凭证，config.h 已被 .gitignore 忽略
+ */
+
+#pragma once
+
+/* WiFi 配置 */
+#define WIFI_SSID      "你的WiFi名称"
+#define WIFI_PASS      "你的WiFi密码"
+
+/* 华为云 IoTDA 设备凭证 */
+#define DEVICE_ID      "你的设备ID"          // 格式: xxxxxx_devicename
+#define DEVICE_SECRET  "你的设备密钥"
+
+/* IoTDA MQTT 接入点（不加 ssl:// 前缀，端口 1883） */
+#define BROKER_HOST    "你的IoTDA接入域名.myhuaweicloud.com"
+#define BROKER_PORT    1883
