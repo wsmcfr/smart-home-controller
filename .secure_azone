@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<azone>
+    <rzone name="R7FA6M5BF2CBG.rzone"/>
+    <partition>
+        <peripheral name="PORT1.CM33" group="PORT">
+            <slot name="P108.CM33" secure="true"/>
+            <slot name="P112.CM33" secure="true"/>
+            <slot name="P113.CM33" secure="true"/>
+        </peripheral>
+        <peripheral name="PORT3.CM33" group="PORT">
+            <slot name="P300.CM33" secure="true"/>
+        </peripheral>
+        <peripheral name="PORT4.CM33" group="PORT">
+            <slot name="P408.CM33" secure="true"/>
+            <slot name="P409.CM33" secure="true"/>
+        </peripheral>
+        <peripheral name="SCI2.CM33" group="SCI" security="s"/>
+        <peripheral name="SCI3.CM33" group="SCI" security="s"/>
+        <peripheral name="ICU.CM33">
+            <slot name="IRQ0.CM33" secure="true"/>
+            <slot name="IRQ1.CM33" secure="true"/>
+            <slot name="IRQ2.CM33" secure="true"/>
+            <slot name="IRQ3.CM33" secure="true"/>
+            <slot name="IRQ4.CM33" secure="true"/>
+            <slot name="IRQ5.CM33" secure="true"/>
+            <slot name="IRQ6.CM33" secure="true"/>
+            <slot name="IRQ7.CM33" secure="true"/>
+        </peripheral>
+    </partition>
+</azone>

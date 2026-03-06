@@ -1,0 +1,23 @@
+# Keil MDK 编译产物
+Listings/
+Objects/
+*.axf
+*.lnp
+*.map
+*.d
+*.crf
+*.dep
+*.o
+*.uvguix.*
+*.uvoptx
+
+# Trellis 个人身份（不提交，每人自己 init）
+.trellis/.developer
+.trellis/.current-task
+
+# Claude Code / MCP 工具临时文件
+.playwright-mcp/
+
+# Windows
+Thumbs.db
+Desktop.ini
