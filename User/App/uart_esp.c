@@ -184,6 +184,7 @@ static void parse_line(const char *line)
             g_cmd.led_on = 1;
             g_cmd.led_brightness = 10;
             strcpy(g_cmd.led_mode, "night");
+            g_cmd.door_open = 0;   /* 睡眠模式关门（与 App 描述一致）*/
         } else if (strcmp(scene, "movie") == 0) {
             strcpy(g_cmd.led_mode, "movie"); g_cmd.led_on = 1;
         } else if (strcmp(scene, "party") == 0) {
@@ -242,7 +243,7 @@ void uart_esp_report_all(float temp, float humi, float water_temp, float heater_
              "\"heater_temp\":%.1f,\"led_brightness\":%d,"
              "\"door_state\":\"%s\",\"window_state\":\"%s\",\"curtain_state\":\"%s\","
              "\"led_mode\":\"%s\",\"led_on\":%s,\"heater_on\":%s,"
-             "\"ac_on\":%s,\"humidifier_on\":%s,\"rain_detected\":%s,"
+             "\"ac_on\":%s,\"humidifier_on\":%s,\"fan_speed\":%d,\"rain_detected\":%s,"
              "\"fp_enrolling\":%s,\"fp_enroll_step\":%d}\n",
              (double)temp, (double)humi, (double)water_temp, (double)heater_temp,
              g_cmd.led_brightness,
@@ -254,6 +255,7 @@ void uart_esp_report_all(float temp, float humi, float water_temp, float heater_
              g_cmd.heater_on     ? "true"  : "false",
              g_cmd.ac_on         ? "true"  : "false",
              g_cmd.humidifier_on ? "true"  : "false",
+             g_cmd.fan_speed,
              rain_detected       ? "true"  : "false",
              g_fp_enrolling      ? "true"  : "false",
              g_fp_enroll_step);

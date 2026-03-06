@@ -9,6 +9,7 @@
 #include "App/dht11.h"
 #include "App/ds18b20.h"
 #include "App/fingerprint.h"
+#include "App/buzzer.h"
 
 /* ===================================================
  * 任务函数前置声明
@@ -31,6 +32,11 @@ static uint8_t s_rain       = 0;       /* 雨滴传感器读数 */
  * 0 = 不计时；> 0 则每次 Task_HardwareCtrl 调用减 1，减到 0 时关门 */
 #define DOOR_AUTO_CLOSE_TICKS  100U    /* 100 × 50ms = 5 秒后自动关门 */
 static uint32_t s_door_close_cnt = 0;
+
+/* 蜂鸣器非阻塞定时（单位：Task_HardwareCtrl 执行次数，50ms/次）
+ * 0 = 不鸣响；> 0 则每次减 1，减到 0 时关闭蜂鸣器 */
+#define BUZZER_FAIL_TICKS   6U         /* 6 × 50ms = 300ms 短鸣一次 */
+static uint32_t s_buzzer_off_cnt = 0;
 
 /* 修复2：用户手动锁标志
  * APP 明确发 off 命令后置 1，阻止自动逻辑重新开启；
@@ -100,6 +106,7 @@ void System_Init(void)
     servo_init();       /* 舵机复位 */
     curtain_init();     /* 窗帘电机停止 */
     fp_init();          /* 指纹模块串口（SCI3）初始化 */
+    buzzer_init();      /* 蜂鸣器引脚初始化为低电平（静默）*/
     /* DHT11/DS18B20/rain_sensor 只需 GPIO 已在 FSP 中配置，无需额外 init */
     Scheduler_Init();
 }
@@ -167,6 +174,16 @@ static void Task_HardwareCtrl(void)
     /* ----- 窗帘 DC 电机（检测状态变化，变化时驱动电机，4s 后自动停）----- */
     curtain_apply(g_cmd.curtain_open);
 
+    /* ----- 蜂鸣器非阻塞计时（指纹识别失败时触发，300ms 后自动关闭）----- */
+    if (s_buzzer_off_cnt > 0)
+    {
+        s_buzzer_off_cnt--;
+        if (s_buzzer_off_cnt == 0)
+        {
+            buzzer_off();
+        }
+    }
+
     /* ----- 雨滴传感器：检测到雨水自动关窗 ----- */
     uint8_t rain_now = rain_sensor_read();
     if (rain_now != s_rain)
@@ -223,6 +240,13 @@ static void Task_EspReport(void)
         g_cmd_dirty = true;
     }
 
+    /* 热水器超温自动断电：水温达到目标温度时自动关闭加热棒 */
+    if (g_cmd.heater_on && s_water >= g_cmd.heater_target_temp)
+    {
+        g_cmd.heater_on = 0;
+        g_cmd_dirty = true;
+    }
+
     /* 修复7：删除冗余的雨水读取（Task_HardwareCtrl 每 50ms 已处理，s_rain 已是最新值）*/
 
     do_report();
@@ -268,10 +292,19 @@ static void Task_Fingerprint(void)
 
     /* ----- 正常识别：无手指时快速返回 ----- */
     uint16_t id = 0, score = 0;
-    if (fp_identify(&id, &score) == FP_OK)
+    fp_err_t fp_result = fp_identify(&id, &score);
+
+    if (fp_result == FP_OK)
     {
         g_cmd.door_open = 1;
         s_door_close_cnt = DOOR_AUTO_CLOSE_TICKS;   /* 启动 5s 自动关门倒计时 */
         g_cmd_dirty = true;   /* 立即上报门已开 */
     }
+    else if (fp_result == FP_ERR_NOT_FOUND)
+    {
+        /* 指纹识别失败（库中无此指纹）：触发 300ms 蜂鸣报警 */
+        s_buzzer_off_cnt = BUZZER_FAIL_TICKS;
+        buzzer_on();
+    }
+    /* FP_ERR_NO_FINGER：无手指，正常等待，不处理 */
 }
